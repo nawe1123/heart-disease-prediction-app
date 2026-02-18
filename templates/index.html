@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Heart Disease Risk Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Heart Disease Risk Predictor</h1>
+      <p class="subtitle">
+        Enter a patient's clinical features to obtain a predicted probability and a binary decision
+        using a fixed threshold.
+      </p>
+      <p class="hint">
+        Output meaning: <strong>prob</strong> = P(HeartDisease = 1 | features),
+        <strong>pred</strong> = 1 if prob ≥ threshold, else 0.
+      </p>
+    </header>
+    <br>
+    <section class="card">
+      <h2 class="section-title">Patient features</h2>
+
+      <form method="POST" action="/" class="form-grid">
+        <!-- NUMERIC FEATURES -->
+        <div class="field">
+          <label for="Age">Age (years)</label>
+          <input id="Age" name="Age" type="number" min="0" max="120" step="1" required
+                 placeholder="e.g., 54"
+                 value="{{ form_data.get('Age','') }}">
+        </div>
+
+        <div class="field">
+          <label for="RestingBP">Resting blood pressure (mmHg)</label>
+          <input id="RestingBP" name="RestingBP" type="number" min="0" max="300" step="1" required
+                 placeholder="e.g., 140"
+                 value="{{ form_data.get('RestingBP','') }}">
+        </div>
+
+        <div class="field">
+          <label for="Cholesterol">Serum cholesterol (mg/dL)</label>
+          <input id="Cholesterol" name="Cholesterol" type="number" min="0" max="1000" step="1" required
+                 placeholder="e.g., 289"
+                 value="{{ form_data.get('Cholesterol','') }}">
+        </div>
+
+        <div class="field">
+          <label for="FastingBS">Fasting blood sugar</label>
+          <select id="FastingBS" name="FastingBS" required>
+            <option value="" disabled {{ '' == form_data.get('FastingBS','') and 'selected' or '' }}>Select…</option>
+            <option value="0" {{ form_data.get('FastingBS','') == '0' and 'selected' or '' }}>0 (≤ 120 mg/dL)</option>
+            <option value="1" {{ form_data.get('FastingBS','') == '1' and 'selected' or '' }}>1 (&gt; 120 mg/dL)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="MaxHR">Max heart rate (bpm)</label>
+          <input id="MaxHR" name="MaxHR" type="number" min="0" max="300" step="1" required
+                 placeholder="e.g., 172"
+                 value="{{ form_data.get('MaxHR','') }}">
+        </div>
+
+        <div class="field">
+          <label for="Oldpeak">Oldpeak (ST depression)</label>
+          <input id="Oldpeak" name="Oldpeak" type="number" step="0.1" required
+                 placeholder="e.g., 1.0"
+                 value="{{ form_data.get('Oldpeak','') }}">
+        </div>
+
+        <!-- CATEGORICAL FEATURES -->
+        <div class="field">
+          <label for="Sex">Sex</label>
+          <select id="Sex" name="Sex" required>
+            <option value="" disabled {{ '' == form_data.get('Sex','') and 'selected' or '' }}>Select…</option>
+            <option value="M" {{ form_data.get('Sex','') == 'M' and 'selected' or '' }}>Male (M)</option>
+            <option value="F" {{ form_data.get('Sex','') == 'F' and 'selected' or '' }}>Female (F)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="ChestPainType">Chest pain type</label>
+          <select id="ChestPainType" name="ChestPainType" required>
+            <option value="" disabled {{ '' == form_data.get('ChestPainType','') and 'selected' or '' }}>Select…</option>
+            <option value="TA"  {{ form_data.get('ChestPainType','') == 'TA'  and 'selected' or '' }}>TA</option>
+            <option value="ATA" {{ form_data.get('ChestPainType','') == 'ATA' and 'selected' or '' }}>ATA</option>
+            <option value="NAP" {{ form_data.get('ChestPainType','') == 'NAP' and 'selected' or '' }}>NAP</option>
+            <option value="ASY" {{ form_data.get('ChestPainType','') == 'ASY' and 'selected' or '' }}>ASY</option>
+          </select>
+          <small class="help">Common codes from the dataset: TA, ATA, NAP, ASY.</small>
+        </div>
+
+        <div class="field">
+          <label for="RestingECG">Resting ECG</label>
+          <select id="RestingECG" name="RestingECG" required>
+            <option value="" disabled {{ '' == form_data.get('RestingECG','') and 'selected' or '' }}>Select…</option>
+            <option value="Normal" {{ form_data.get('RestingECG','') == 'Normal' and 'selected' or '' }}>Normal</option>
+            <option value="ST"     {{ form_data.get('RestingECG','') == 'ST'     and 'selected' or '' }}>ST</option>
+            <option value="LVH"    {{ form_data.get('RestingECG','') == 'LVH'    and 'selected' or '' }}>LVH</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="ExerciseAngina">Exercise-induced angina</label>
+          <select id="ExerciseAngina" name="ExerciseAngina" required>
+            <option value="" disabled {{ '' == form_data.get('ExerciseAngina','') and 'selected' or '' }}>Select…</option>
+            <option value="N" {{ form_data.get('ExerciseAngina','') == 'N' and 'selected' or '' }}>No (N)</option>
+            <option value="Y" {{ form_data.get('ExerciseAngina','') == 'Y' and 'selected' or '' }}>Yes (Y)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="ST_Slope">ST slope</label>
+          <select id="ST_Slope" name="ST_Slope" required>
+            <option value="" disabled {{ '' == form_data.get('ST_Slope','') and 'selected' or '' }}>Select…</option>
+            <option value="Up"   {{ form_data.get('ST_Slope','') == 'Up'   and 'selected' or '' }}>Up</option>
+            <option value="Flat" {{ form_data.get('ST_Slope','') == 'Flat' and 'selected' or '' }}>Flat</option>
+            <option value="Down" {{ form_data.get('ST_Slope','') == 'Down' and 'selected' or '' }}>Down</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Run prediction</button>
+        </div>
+      </form>
+    </section>
+
+    {% if error %}
+      <section class="card error">
+        <strong>Error:</strong> {{ error }}
+      </section>
+    {% endif %}
+
+    {% if result %}
+      <section class="card result">
+        <h2>Prediction output</h2>
+        <p class="result-explain">
+          The model returns a probability and a binary decision using the chosen threshold.
+          This tool is for educational/demo purposes only and is not medical advice.
+        </p>
+
+        <div class="result-row">
+          <div><span class="label">Probability (HeartDisease = 1):</span> {{ "%.3f"|format(result.prob) }}</div>
+          <div><span class="label">Decision (pred):</span> {{ result.pred }}</div>
+          <div><span class="label">Threshold:</span> {{ "%.2f"|format(result.threshold) }}</div>
+        </div>
+
+        <div class="badge-wrap">
+          {% if result.pred == 1 %}
+            <span class="badge bad">Predicted positive (above threshold)</span>
+          {% else %}
+            <span class="badge good">Predicted negative (below threshold)</span>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</body>
+</html>
